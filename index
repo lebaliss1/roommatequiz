@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ChatGPT vs Roommate Quiz</title>
+
+<style>
+    :root {
+        --primary: #6366f1;
+        --primary-dark: #4f46e5;
+        --bg: #050814;
+        --card-bg: rgba(15, 23, 42, 0.95);
+        --text-main: #f9fafb;
+        --text-muted: #9ca3af;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background:
+            radial-gradient(circle at top left, #1e293b 0, transparent 55%),
+            radial-gradient(circle at bottom right, #0f172a 0, transparent 55%),
+            var(--bg);
+        color: var(--text-main);
+    }
+
+    .orb {
+        position: fixed;
+        border-radius: 999px;
+        filter: blur(40px);
+        opacity: 0.6;
+        mix-blend-mode: screen;
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    .orb.orb-1 {
+        width: 220px;
+        height: 220px;
+        background: #4f46e5;
+        top: -40px;
+        left: -40px;
+    }
+
+    .orb.orb-2 {
+        width: 200px;
+        height: 200px;
+        background: #ec4899;
+        bottom: -40px;
+        right: -40px;
+    }
+
+    .container {
+        position: relative;
+        z-index: 1;
+        width: 92%;
+        max-width: 600px;
+        padding: 20px;
+    }
+
+    .card {
+        background: var(--card-bg);
+        border-radius: 18px;
+        padding: 22px 20px 20px;
+        box-shadow:
+            0 0 0 1px rgba(148, 163, 184, 0.35),
+            0 18px 50px rgba(15, 23, 42, 0.9);
+    }
+
+    h1 {
+        font-size: 1.4rem;
+        margin: 0 0 6px;
+        text-align: center;
+    }
+
+    .subtitle {
+        font-size: 0.9rem;
+        color: var(--text-muted);
+        text-align: center;
+        margin-bottom: 18px;
+    }
+
+    .progress-row {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        margin-bottom: 8px;
+    }
+
+    .progress-bar {
+        position: relative;
+        width: 100%;
+        height: 6px;
+        border-radius: 999px;
+        background: rgba(31, 41, 55, 0.9);
+        overflow: hidden;
+        margin-bottom: 16px;
+    }
+
+    .progress-fill {
+        position: absolute;
+        inset: 0;
+        width: 0%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+        transition: width 0.25s ease-out;
+    }
+
+    .question-box {
+        border-radius: 14px;
+        padding: 14px 12px;
+        background: rgba(15, 23, 42, 0.9);
+        border: 1px solid rgba(148, 163, 184, 0.6);
+        margin-bottom: 18px;
+    }
+
+    .question-label {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        margin-bottom: 4px;
+    }
+
+    .question-text {
+        font-size: 1.05rem;
+        line-height: 1.4;
+        margin: 0;
+    }
+
+    .buttons {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 8px;
+    }
+
+    button {
+        flex: 1;
+        padding: 11px 14px;
+        font-size: 0.95rem;
+        border-radius: 999px;
+        border: 1px solid transparent;
+        cursor: pointer;
+        font-weight: 500;
+        transition:
+            background 0.15s ease-out,
+            border-color 0.15s ease-out,
+            transform 0.1s ease-out,
+            box-shadow 0.15s ease-out;
+    }
+
+    .btn-yes {
+        background: var(--primary);
+        border-color: rgba(191, 219, 254, 0.4);
+        color: #f9fafb;
+        box-shadow: 0 10px 25px rgba(79, 70, 229, 0.6);
+    }
+
+    .btn-no {
+        background: rgba(15, 23, 42, 0.95);
+        border-color: rgba(148, 163, 184, 0.8);
+        color: #e5e7eb;
+        box-shadow: 0 10px 20px rgba(15, 23, 42, 0.9);
+    }
+
+    button:hover {
+        transform: translateY(-1px);
+    }
+
+    button:active {
+        transform: translateY(0);
+        box-shadow: none;
+    }
+
+    .hint {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        text-align: center;
+    }
+
+    /* Result state */
+    #result {
+        display: none;
+        text-align: center;
+    }
+
+    .result-title {
+        font-size: 1.2rem;
+        margin-bottom: 6px;
+    }
+
+    .result-score {
+        font-size: 0.95rem;
+        color: var(--text-muted);
+        margin-bottom: 12px;
+    }
+
+    .result-text {
+        font-size: 0.95rem;
+        margin-bottom: 14px;
+    }
+
+    .btn-row {
+        display: flex;
+        gap: 10px;
+        margin-top: 6px;
+    }
+
+    .btn-outline {
+        flex: 1;
+        padding: 10px 12px;
+        font-size: 0.85rem;
+        border-radius: 999px;
+        border: 1px solid rgba(148, 163, 184, 0.8);
+        background: transparent;
+        color: var(--text-muted);
+        cursor: pointer;
+    }
+
+    .btn-outline:hover {
+        background: rgba(15, 23, 42, 0.9);
+        color: #e5e7eb;
+    }
+
+    @media (max-width: 480px) {
+        .card {
+            padding: 18px 14px 16px;
+        }
+        .question-text {
+            font-size: 0.98rem;
+        }
+    }
+</style>
+</head>
+
+<body>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+
+<div class="container">
+    <div class="card">
+        <h1>Are you better than Leb's roommate?</h1>
+        <div class="subtitle">find out today yay</div>
+
+        <div id="quiz">
+            <div class="progress-row">
+                <span>Question <span id="questionIndexLabel">1</span> / <span id="totalQuestionsLabel">10</span></span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+
+            <div class="question-box">
+                <div class="question-label">Question</div>
+                <p id="questionText" class="question-text"></p>
+            </div>
+
+            <div class="buttons">
+                <button class="btn-yes" onclick="answer('yes')">Yes</button>
+                <button class="btn-no" onclick="answer('no')">No</button>
+            </div>
+
+        
+        </div>
+
+        <div id="result">
+            <div class="result-title" id="resultTitle"></div>
+            <div class="result-score" id="scoreText"></div>
+            <div class="result-text" id="verdictText"></div>
+
+            <div class="btn-row">
+                <button class="btn-yes" onclick="restart()">take it again even tho idk why you would dumb bitch</button>
+                
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// QUESTIONS + SCORING RULES (hidden from the user)
+const questions = [
+    { text: "1. Do you spend over two and a half hours in the bathroom every day simply doing routines?", preferred: "no" },
+    { text: "2. Will you, every morning, dump two lukewarm waterbottles into a thermos?", preferred: "no" },
+    { text: "3. Will you not use all of the soap that I bought for you?", preferred: "yes" },
+    { text: "4. Will you take out your trash and not overflow the bins?", preferred: "yes" },
+    { text: "5. Will you randomly take out food that smells like shit at least once a day?", preferred: "no" },
+    { text: "6. Will you (very loudly) talk about your kinks and how you want to be manhandled for at least twenty minutes while I’m in the room?", preferred: "no" },
+    { text: "7. Do you treat your mom like shit?", preferred: "no" },
+    { text: "8. Will you constantly have the lights in the room turned off for no reason?", preferred: "no" },
+    { text: "9. Are you in bed by 9:30?", preferred: "no" },
+    { text: "10. Are you not annoying?", preferred: "yes" }
+];
+
+let index = 0;
+let score = 0;
+
+const questionTextEl = document.getElementById("questionText");
+const questionIndexLabel = document.getElementById("questionIndexLabel");
+const totalQuestionsLabel = document.getElementById("totalQuestionsLabel");
+const progressFill = document.getElementById("progressFill");
+const quizEl = document.getElementById("quiz");
+const resultEl = document.getElementById("result");
+const scoreTextEl = document.getElementById("scoreText");
+const verdictTextEl = document.getElementById("verdictText");
+const resultTitleEl = document.getElementById("resultTitle");
+
+totalQuestionsLabel.innerText = questions.length;
+questionTextEl.innerText = questions[0].text;
+updateProgress();
+
+function answer(userAnswer) {
+    const correct = questions[index].preferred;
+    if (userAnswer === correct) {
+        score++;
+    }
+
+    index++;
+
+    if (index >= questions.length) {
+        showResult();
+        return;
+    }
+
+    questionTextEl.innerText = questions[index].text;
+    questionIndexLabel.innerText = index + 1;
+    updateProgress();
+}
+
+function updateProgress() {
+    const ratio = (index + 1) / questions.length;
+    progressFill.style.width = (ratio * 100) + "%";
+}
+
+function showResult() {
+    quizEl.style.display = "none";
+    resultEl.style.display = "block";
+
+    const total = questions.length;
+    const ratio = score / total;
+    let title = "";
+    let verdict = "";
+
+    if (score === total) {
+        title = "yes";
+        verdict = "please be my roommmate";
+    } else if (ratio >= 0.7) {
+        title = "somewhat";
+        verdict = "you're quite a bit better";
+    } else if (ratio >= 0.4) {
+        title = "eeeeh";
+        verdict = "you're better but not by much";
+    } else {
+        title = "no";
+        verdict = "no you're not <3";
+    }
+
+    resultTitleEl.innerText = title;
+    verdictTextEl.innerText = verdict;
+}
+
+function restart() {
+    index = 0;
+    score = 0;
+    questionIndexLabel.innerText = 1;
+    questionTextEl.innerText = questions[0].text;
+    updateProgress();
+    quizEl.style.display = "block";
+    resultEl.style.display = "none";
+}
+
+function copyShareMessage() {
+    const url = window.location.href;
+    const message = `Take this roommate quiz and see if you're better than my roommate: ${url}`;
+    navigator.clipboard.writeText(message).then(() => {
+        alert("Share text copied to clipboard.");
+    }).catch(() => {
+        alert("Share this link: " + message);
+    });
+}
+</script>
+</body>
+</html>
