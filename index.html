@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>yay</title>
+<title>ChatGPT vs Roommate Quiz</title>
 
 <style>
     :root {
@@ -14,7 +14,7 @@
         --text-main: #f9fafb;
         --text-muted: #9ca3af;
     }
- 
+
     * {
         box-sizing: border-box;
     }
@@ -248,7 +248,7 @@
 
 <div class="container">
     <div class="card">
-        <h1>Are you better than Leb's roommate?</h1>
+        <h1>Are you better than Leb's roommate? (now with more questions)</h1>
         <div class="subtitle">find out today yay</div>
 
         <div id="quiz">
@@ -295,9 +295,15 @@ const questions = [
     { text: "5. Will you randomly take out food that smells like shit at least once a day?", preferred: "no" },
     { text: "6. Will you (very loudly) talk about your kinks and how you want to be manhandled for at least twenty minutes while I’m in the room?", preferred: "no" },
     { text: "7. Do you treat your mom like shit?", preferred: "no" },
-    { text: "8. Will you constantly have the lights in the room turned off for no reason?", preferred: "no" },
+    { text: "8. Will you constantly have the lights in the room turned off for no reason but then turn them back off whenever I want them on because it's like three in the fucking afternoon and I actually wanna see my shit oh my fuckoiing god and then you would also shut off the lights comploetely when you wanna go to bed and not ask me if it's alright because no it's not always fucking alright?", preferred: "no" },
     { text: "9. Are you in bed by 9:30?", preferred: "no" },
-    { text: "10. Are you not annoying?", preferred: "yes" }
+    { text: "10. Are you not annoying?", preferred: "yes" },
+    { text: "11. Would you ask me to play Kiss Marry Kill: my suitemates edition, and then not pick up that I don't wanna do that?", preferred: "no" },
+    { text: "12. Do you have your drivers license?", preferred: "yes" },
+    { text: "13. Will you replace the question I wrote on my dorm whiteboard with \"is anyone having trouble making friends here\"", preferred: "no" },
+    { text: "14. Do you listen to Taylor Swift?", preferred: "no" },
+    { text: "15. Would you ask me to buy you makeup on move-in day (paying me back of course) right after I asked you if you needed anything from Target and you said no?", preferred: "no" },
+    { text: "16. Would you put in headphones when I walk into the room and you're blasting TV shows?", preferred: "yes" },
 ];
 
 let index = 0;
@@ -349,18 +355,18 @@ function showResult() {
     let title = "";
     let verdict = "";
 
-    if (score === total) {
-        title = "absolutely.";
+    if (score === ratio >= 0.8) {
+        title = "yes";
         verdict = "please be my roommmate";
-    } else if (ratio >= 0.7) {
-        title = "yes ye syou are";
-        verdict = "mhm yup yes mhm woohoo";
-    } else if (ratio >= 0.4) {
+    } else if (ratio >= 0.5) {
+        title = "somewhat";
+        verdict = "you're quite a bit better";
+    } else if (ratio >= 0.3) {
         title = "eeeeh";
         verdict = "you're better but not by much";
     } else {
         title = "no";
-        verdict = "no you're not <3";
+        verdict = "fuck u i dont wanna be ur roommate and im gonna bite you grrrrrrrr";
     }
 
     resultTitleEl.innerText = title;
